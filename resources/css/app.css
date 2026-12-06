@@ -1,0 +1,215 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+
+    html {
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-slate-100 text-slate-800 antialiased;
+        overscroll-behavior-y: none;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+
+    button, [role="button"], .btn {
+        touch-action: manipulation;
+        -webkit-user-select: none;
+        user-select: none;
+    }
+
+    button:disabled, input:disabled, select:disabled, textarea:disabled {
+        @apply cursor-not-allowed;
+    }
+
+    ::selection {
+        @apply bg-emerald-200 text-emerald-950;
+    }
+
+    @media (max-width: 1023px) {
+        input, select, textarea {
+            font-size: 16px !important;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+@layer components {
+    .card {
+        @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm;
+    }
+
+    .card-muted {
+        @apply rounded-2xl border border-slate-200/70 bg-slate-50/80;
+    }
+
+    .page-wrap {
+        @apply mx-auto w-full max-w-7xl space-y-6;
+    }
+
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-slate-700;
+    }
+
+    .input {
+        @apply block w-full rounded-xl border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:ring-emerald-500;
+    }
+
+    .input-lg {
+        @apply rounded-xl px-4 py-3 text-base;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+    }
+
+    .btn-primary {
+        @apply btn bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800;
+    }
+
+    .btn-dark {
+        @apply btn bg-slate-900 text-white hover:bg-slate-800 active:bg-slate-950;
+    }
+
+    .btn-secondary {
+        @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 active:bg-slate-100;
+    }
+
+    .btn-danger {
+        @apply btn bg-rose-600 text-white hover:bg-rose-700 active:bg-rose-800;
+    }
+
+    .btn-ghost {
+        @apply btn bg-transparent text-slate-600 shadow-none hover:bg-slate-100 active:bg-slate-200;
+    }
+
+    .btn-sm {
+        @apply rounded-lg px-3 py-1.5 text-xs;
+    }
+
+    .table-wrap {
+        @apply overflow-x-auto overscroll-x-contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .data-table {
+        @apply min-w-full divide-y divide-slate-200 text-sm;
+    }
+
+    .data-table thead {
+        @apply bg-slate-50/90 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-500;
+    }
+
+    .data-table th {
+        @apply whitespace-nowrap px-4 py-3;
+    }
+
+    .data-table td {
+        @apply px-4 py-3 align-middle;
+    }
+
+    .data-table tbody {
+        @apply divide-y divide-slate-100 bg-white;
+    }
+
+    .data-table tbody tr {
+        @apply transition-colors hover:bg-slate-50/80;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset;
+    }
+
+    .nav-link {
+        @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-white/10 hover:text-white;
+    }
+
+    .nav-link-active {
+        @apply bg-emerald-500/15 text-white ring-1 ring-inset ring-emerald-400/20;
+    }
+
+    .nav-icon {
+        @apply h-5 w-5 shrink-0 text-slate-400 transition-colors;
+    }
+
+    .nav-link-active .nav-icon, .nav-link:hover .nav-icon {
+        @apply text-emerald-300;
+    }
+
+    .stat-card {
+        @apply card p-4 sm:p-5;
+    }
+
+    .stat-label {
+        @apply text-xs font-medium text-slate-500;
+    }
+
+    .stat-value {
+        @apply mt-1.5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl;
+    }
+
+    .section-title {
+        @apply text-base font-semibold tracking-tight text-slate-900;
+    }
+
+    .helper {
+        @apply text-xs leading-relaxed text-slate-500;
+    }
+
+    .flash {
+        @apply flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm shadow-sm;
+    }
+
+    .kbd {
+        @apply rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500;
+    }
+
+    .receipt {
+        width: 320px;
+        max-width: 100%;
+        font-family: "Courier New", ui-monospace, SFMono-Regular, monospace;
+        font-size: 11px;
+        line-height: 1.45;
+    }
+}
+
+@media print {
+    @page {
+        margin: 10mm;
+    }
+
+    html, body {
+        background: #fff !important;
+    }
+
+    .no-print, aside, body > div header, body > div footer, .bottom-nav {
+        display: none !important;
+    }
+
+    .print-area {
+        box-shadow: none !important;
+        border: 0 !important;
+    }
+
+    main {
+        padding: 0 !important;
+    }
+}

@@ -20,6 +20,32 @@
         <x-status-badge :status="$penerimaan->status" />
     </div>
 
+    @if($penerimaan->returPemasok->isNotEmpty())
+        @php
+            $sisaReturPemasok = $penerimaan->returPemasok->sum(fn ($retur) => $retur->sisa());
+        @endphp
+        <div class="rounded-2xl {{ $sisaReturPemasok > 0 ? 'bg-amber-50 ring-amber-200' : 'bg-emerald-50 ring-emerald-200' }} px-4 py-3 ring-1">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex min-w-0 items-start gap-3">
+                    <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full {{ $sisaReturPemasok > 0 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700' }}">
+                        <x-icon name="{{ $sisaReturPemasok > 0 ? 'warning' : 'check' }}" class="h-4 w-4" />
+                    </span>
+                    <div>
+                        <p class="text-sm font-semibold {{ $sisaReturPemasok > 0 ? 'text-amber-900' : 'text-emerald-900' }}">
+                            {{ $sisaReturPemasok > 0 ? 'Barang rusak menunggu penggantian pemasok' : 'Retur ke pemasok sudah selesai' }}
+                        </p>
+                        <p class="mt-0.5 text-xs {{ $sisaReturPemasok > 0 ? 'text-amber-700' : 'text-emerald-700' }}">
+                            {{ $penerimaan->returPemasok->count() }} jenis barang tercatat. Stok baru bertambah setelah penggantian diterima Admin Gudang.
+                        </p>
+                    </div>
+                </div>
+                <a href="{{ route('gudang.retur-pemasok.index', ['penerimaan_id' => $penerimaan->id]) }}" class="btn-secondary shrink-0">
+                    Buka Retur Pemasok
+                </a>
+            </div>
+        </div>
+    @endif
+
     <div class="grid grid-cols-1 gap-5 lg:grid-cols-5">
         <section class="card p-5 sm:p-6 lg:col-span-3">
             <h3 class="section-title">Informasi penerimaan</h3>

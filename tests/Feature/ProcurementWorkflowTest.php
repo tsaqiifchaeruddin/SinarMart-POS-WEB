@@ -5,12 +5,14 @@ namespace Tests\Feature;
 use App\Enums\Peran;
 use App\Enums\StatusPenerimaan;
 use App\Enums\StatusPesanan;
+use App\Enums\StatusReturPemasok;
 use App\Models\Barang;
 use App\Models\Pemasok;
 use App\Models\PenerimaanBarang;
 use App\Models\PembayaranPemasok;
 use App\Models\PesananPembelian;
 use App\Models\DetailPesanan;
+use App\Models\ReturPemasok;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Concerns\CreatesDomainData;
 use Tests\TestCase;
@@ -152,6 +154,124 @@ class ProcurementWorkflowTest extends TestCase
         $this->assertSame(StatusPesanan::DITERIMA, $pesanan->fresh()->status);
         $this->assertDatabaseHas('penyesuaian_stok', ['barang_id' => $barang->id, 'stok_baru' => 8]);
         $this->assertDatabaseHas('harga_log', ['barang_id' => $barang->id, 'harga_beli_baru' => 6500]);
+    }
+
+    public function test_damaged_receipt_creates_supplier_return_and_stock_only_increases_after_replacement(): void
+    {
+        $admin = $this->pengguna(Peran::ADMIN_GUDANG);
+        $owner = $this->pengguna(Peran::PEMILIK);
+        $pemasok = $this->pemasok(['kode' => 'SUP-RETUR']);
+        $barang = $this->barang(['kode' => 'BRG-RETUR', 'stok' => 0]);
+
+        $penerimaan = $this->buatPenerimaan(
+            $pemasok,
+            $barang,
+            qtyBaik: 8,
+            qtyRusak: 2,
+            faktur: 'INV-RETUR'
+        );
+
+        $this->actingAs($owner)->post('/pemilik/penerimaan/' . $penerimaan->id . '/verifikasi', [
+            'action' => 'approve',
+        ])->assertRedirect();
+
+        $retur = ReturPemasok::firstOrFail();
+
+        $this->assertSame(StatusPenerimaan::DISETUJUI, $penerimaan->fresh()->status);
+        $this->assertSame(8, $barang->fresh()->stok);
+        $this->assertSame($pemasok->id, $retur->pemasok_id);
+        $this->assertSame($barang->id, $retur->barang_id);
+        $this->assertSame(2, $retur->qty);
+        $this->assertSame(0, $retur->qty_diterima);
+        $this->assertSame(StatusReturPemasok::MENUNGGU, $retur->status);
+
+        $this->actingAs($admin)->get('/gudang/retur-pemasok')
+            ->assertOk()
+            ->assertSee($retur->nomor)
+            ->assertSee($barang->nama);
+
+        $this->actingAs($owner)->get('/pemilik/penerimaan/' . $penerimaan->id)
+            ->assertOk()
+            ->assertSee('Retur ke pemasok')
+            ->assertSee($retur->nomor);
+
+        $this->actingAs($admin)->get('/gudang/penerimaan/' . $penerimaan->id)
+            ->assertOk()
+            ->assertSee('Buka Retur Pemasok');
+
+        $this->actingAs($admin)->post(route('gudang.retur-pemasok.terima', $retur), [
+            'qty_terima' => 2,
+        ])->assertRedirect();
+
+        $retur->refresh();
+        $barang->refresh();
+
+        $this->assertSame(10, $barang->stok);
+        $this->assertSame(2, $retur->qty_diterima);
+        $this->assertSame(StatusReturPemasok::DITERIMA, $retur->status);
+        $this->assertSame($admin->nama, $retur->diterima_oleh);
+        $this->assertNotNull($retur->waktu_terima);
+        $this->assertDatabaseHas('penyesuaian_stok', [
+            'barang_id' => $barang->id,
+            'stok_lama' => 8,
+            'stok_baru' => 10,
+        ]);
+    }
+
+    public function test_replacement_can_be_received_in_parts_and_cannot_exceed_remaining_quantity(): void
+    {
+        $admin = $this->pengguna(Peran::ADMIN_GUDANG);
+        $owner = $this->pengguna(Peran::PEMILIK);
+        $pemasok = $this->pemasok(['kode' => 'SUP-RETUR-PARSIAL']);
+        $barang = $this->barang(['kode' => 'BRG-RETUR-PARSIAL', 'stok' => 0]);
+
+        $penerimaan = $this->buatPenerimaan(
+            $pemasok,
+            $barang,
+            qtyBaik: 8,
+            qtyRusak: 2,
+            faktur: 'INV-RETUR-PARSIAL'
+        );
+
+        $this->actingAs($owner)->post('/pemilik/penerimaan/' . $penerimaan->id . '/verifikasi', [
+            'action' => 'approve',
+        ])->assertRedirect();
+
+        $retur = ReturPemasok::firstOrFail();
+
+        $this->actingAs($owner)->get('/gudang/retur-pemasok')
+            ->assertOk()
+            ->assertSee('Menunggu Admin Gudang');
+
+        // Pemilik hanya dapat melihat, tidak boleh menerima penggantian.
+        $this->actingAs($owner)->post(route('gudang.retur-pemasok.terima', $retur), [
+            'qty_terima' => 1,
+        ])->assertForbidden();
+
+        $this->actingAs($admin)->post(route('gudang.retur-pemasok.terima', $retur), [
+            'qty_terima' => 1,
+        ])->assertRedirect();
+
+        $retur->refresh();
+        $this->assertSame(1, $retur->qty_diterima);
+        $this->assertSame(StatusReturPemasok::MENUNGGU, $retur->status);
+        $this->assertSame(9, $barang->fresh()->stok);
+
+        $this->actingAs($admin)->post(route('gudang.retur-pemasok.terima', $retur), [
+            'qty_terima' => 2,
+        ])->assertSessionHasErrors('qty_terima');
+
+        $this->assertSame(1, $retur->fresh()->qty_diterima);
+        $this->assertSame(9, $barang->fresh()->stok);
+
+        $this->actingAs($admin)->post(route('gudang.retur-pemasok.terima', $retur), [
+            'qty_terima' => 1,
+        ])->assertRedirect();
+
+        $retur->refresh();
+        $this->assertSame(2, $retur->qty_diterima);
+        $this->assertSame(StatusReturPemasok::DITERIMA, $retur->status);
+        $this->assertSame(10, $barang->fresh()->stok);
     }
 
     public function test_partial_receiving_keeps_purchase_order_open_until_all_quantity_arrives(): void

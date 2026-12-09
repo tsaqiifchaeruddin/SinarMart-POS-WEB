@@ -23,7 +23,7 @@
             </div>
         </div>
 
-        <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-5">
+        <div class="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
             <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/10">
                 <p class="text-xs text-slate-300">Barang aktif</p>
                 <p class="mt-1 text-2xl font-bold">{{ number_format($stats['total_barang'], 0, ',', '.') }}</p>
@@ -36,6 +36,10 @@
                 <p class="text-xs text-amber-200">Menunggu verifikasi</p>
                 <p class="mt-1 text-2xl font-bold text-amber-100">{{ number_format($stats['penerimaan_menunggu'], 0, ',', '.') }}</p>
             </div>
+            <a href="{{ route('gudang.retur-pemasok.index') }}" class="rounded-2xl bg-sky-500/15 p-4 ring-1 ring-sky-400/20 transition hover:bg-sky-500/25">
+                <p class="text-xs text-sky-200">Retur pemasok</p>
+                <p class="mt-1 text-2xl font-bold text-sky-100">{{ number_format($stats['retur_pemasok_menunggu'], 0, ',', '.') }}</p>
+            </a>
             <div class="rounded-2xl bg-white/10 p-4 ring-1 ring-white/10">
                 <p class="text-xs text-slate-300">Pesanan draft</p>
                 <p class="mt-1 text-2xl font-bold">{{ number_format($stats['pesanan_draft'], 0, ',', '.') }}</p>
@@ -112,7 +116,7 @@
         </section>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <a href="{{ route('gudang.barang.index') }}" class="card group p-5 transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md">
             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700"><x-icon name="box" /></div>
             <h3 class="mt-4 font-semibold text-slate-900">Kelola Barang</h3>
@@ -132,6 +136,11 @@
             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-700"><x-icon name="users" /></div>
             <h3 class="mt-4 font-semibold text-slate-900">Data Pemasok</h3>
             <p class="mt-1 text-sm text-slate-500">Kelola kontak dan status pemasok.</p>
+        </a>
+        <a href="{{ route('gudang.retur-pemasok.index') }}" class="card group p-5 transition hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 text-rose-700"><x-icon name="return" /></div>
+            <h3 class="mt-4 font-semibold text-slate-900">Retur ke Pemasok</h3>
+            <p class="mt-1 text-sm text-slate-500">Terima penggantian barang rusak.</p>
         </a>
     </div>
 </div>

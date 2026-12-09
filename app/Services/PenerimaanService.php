@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Enums\StatusPenerimaan;
 use App\Enums\StatusPesanan;
+use App\Enums\StatusReturPemasok;
 use App\Enums\TipePembayaranPemasok;
 use App\Exceptions\AccessDeniedException;
 use App\Exceptions\ValidationException;
@@ -16,6 +17,7 @@ use App\Models\PenerimaanBarang;
 use App\Models\PenyesuaianStok;
 use App\Models\Pengguna;
 use App\Models\PesananPembelian;
+use App\Models\ReturPemasok;
 use Illuminate\Support\Facades\DB;
 
 class PenerimaanService
@@ -196,11 +198,28 @@ class PenerimaanService
                 }
 
                 if ($detail->qty_rusak > 0) {
+                    // Barang rusak tidak masuk stok. Qty tersebut dicatat sebagai
+                    // klaim retur ke pemasok dan stok baru bertambah ketika
+                    // penggantian barang baik diterima Admin Gudang.
+                    $returPemasok = ReturPemasok::create([
+                        'nomor' => ReturPemasok::generateNomor(),
+                        'penerimaan_id' => $penerimaan->id,
+                        'detail_penerimaan_id' => $detail->id,
+                        'pemasok_id' => $penerimaan->pemasok_id,
+                        'barang_id' => $barang->id,
+                        'kode_barang' => $detail->kode_barang,
+                        'nama_barang' => $detail->nama_barang,
+                        'qty' => $detail->qty_rusak,
+                        'qty_diterima' => 0,
+                        'harga_beli' => $detail->harga_beli,
+                        'status' => StatusReturPemasok::MENUNGGU,
+                    ]);
+
                     AuditLog::create([
                         'aktor' => $pemilik->nama,
-                        'aksi' => 'PENERIMAAN_BARANG_RUSAK',
-                        'detail' => $penerimaan->nomor . ' ' . $detail->nama_barang . ' x' . $detail->qty_rusak
-                            . ' rusak (kerugian ' . number_format($detail->harga_beli * $detail->qty_rusak, 0, ',', '.') . ')',
+                        'aksi' => 'RETUR_PEMASOK_DIBUAT',
+                        'detail' => $returPemasok->nomor . ' ' . $detail->nama_barang . ' x' . $detail->qty_rusak
+                            . ' dari penerimaan ' . $penerimaan->nomor,
                         'waktu' => now(),
                     ]);
                 }

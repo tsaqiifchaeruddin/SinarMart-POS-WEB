@@ -7,8 +7,10 @@ use App\Models\Barang;
 use App\Models\PenerimaanBarang;
 use App\Models\PesananPembelian;
 use App\Models\Pemasok;
+use App\Models\ReturPemasok;
 use App\Enums\StatusPenerimaan;
 use App\Enums\StatusPesanan;
+use App\Enums\StatusReturPemasok;
 
 class DashboardController extends Controller
 {
@@ -31,6 +33,7 @@ class DashboardController extends Controller
             'penerimaan_menunggu' => $pendingPenerimaan->count(),
             'pesanan_draft' => PesananPembelian::where('status', StatusPesanan::DRAFT)->count(),
             'pemasok_aktif' => Pemasok::where('aktif', true)->count(),
+            'retur_pemasok_menunggu' => ReturPemasok::where('status', StatusReturPemasok::MENUNGGU)->count(),
         ];
 
         return view('gudang.dashboard', compact('lowStock', 'pendingPenerimaan', 'stats'));

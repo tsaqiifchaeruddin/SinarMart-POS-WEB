@@ -53,6 +53,11 @@ class PenerimaanBarang extends Model
         return $this->hasMany(PembayaranPemasok::class, 'penerimaan_id');
     }
 
+    public function returPemasok(): HasMany
+    {
+        return $this->hasMany(ReturPemasok::class, 'penerimaan_id');
+    }
+
     public function verifikasi(string $disetujuiOleh): void
     {
         $this->status = StatusPenerimaan::DISETUJUI;

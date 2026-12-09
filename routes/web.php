@@ -9,6 +9,7 @@ use App\Http\Controllers\Gudang\DashboardController as GudangDashboardController
 use App\Http\Controllers\Gudang\BarangController as GudangBarangController;
 use App\Http\Controllers\Gudang\PenerimaanController as GudangPenerimaanController;
 use App\Http\Controllers\Gudang\PesananController as GudangPesananController;
+use App\Http\Controllers\Gudang\ReturPemasokController as GudangReturPemasokController;
 use App\Http\Controllers\Pemilik\DashboardController as PemilikDashboardController;
 use App\Http\Controllers\Pemilik\TransaksiController as PemilikTransaksiController;
 use App\Http\Controllers\Pemilik\ReturController as PemilikReturController;
@@ -88,6 +89,9 @@ Route::middleware('auth')->group(function () {
         Route::resource('pesanan', GudangPesananController::class)->only(['index', 'create', 'store', 'show']);
         Route::post('pesanan/{pesanan}/kirim', [GudangPesananController::class, 'kirim'])->name('pesanan.kirim');
         Route::post('pesanan/{pesanan}/batal', [GudangPesananController::class, 'batal'])->name('pesanan.batal');
+
+        Route::get('retur-pemasok', [GudangReturPemasokController::class, 'index'])->name('retur-pemasok.index');
+        Route::post('retur-pemasok/{returPemasok}/terima', [GudangReturPemasokController::class, 'terima'])->name('retur-pemasok.terima');
     });
 
     // Pemilik Routes

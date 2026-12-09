@@ -55,6 +55,7 @@
             ['label' => 'Dashboard', 'route' => 'gudang.dashboard', 'match' => 'gudang.dashboard', 'icon' => 'home'],
             ['label' => 'Kelola Barang', 'route' => 'gudang.barang.index', 'match' => 'gudang.barang.*', 'icon' => 'box'],
             ['label' => 'Penerimaan', 'route' => 'gudang.penerimaan.index', 'match' => 'gudang.penerimaan.*', 'icon' => 'truck'],
+            ['label' => 'Retur Pemasok', 'route' => 'gudang.retur-pemasok.index', 'match' => 'gudang.retur-pemasok.*', 'icon' => 'return'],
             ['label' => 'Pesanan Pembelian', 'route' => 'gudang.pesanan.index', 'match' => 'gudang.pesanan.*', 'icon' => 'clipboard'],
             ['label' => 'Pemasok', 'route' => 'gudang.pemasok.index', 'match' => 'gudang.pemasok.*', 'icon' => 'users'],
             ['label' => 'Kategori', 'route' => 'gudang.kategori.index', 'match' => 'gudang.kategori.*', 'icon' => 'box'],

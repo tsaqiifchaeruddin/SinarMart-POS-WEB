@@ -28,7 +28,7 @@ class PenerimaanController extends Controller
 
     public function show(PenerimaanBarang $penerimaan)
     {
-        $penerimaan->load('pemasok', 'pesanan', 'details.barang', 'pembayaran');
+        $penerimaan->load('pemasok', 'pesanan', 'details.barang', 'pembayaran', 'returPemasok.barang');
         return view('pemilik.penerimaan.show', compact('penerimaan'));
     }
 

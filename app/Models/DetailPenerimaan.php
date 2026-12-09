@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class DetailPenerimaan extends Model
 {
@@ -38,5 +39,10 @@ class DetailPenerimaan extends Model
     public function barang(): BelongsTo
     {
         return $this->belongsTo(Barang::class, 'barang_id');
+    }
+
+    public function returPemasok(): HasOne
+    {
+        return $this->hasOne(ReturPemasok::class, 'detail_penerimaan_id');
     }
 }

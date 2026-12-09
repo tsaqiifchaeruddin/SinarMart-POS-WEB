@@ -38,7 +38,7 @@
         <section class="card p-5 sm:p-6">
             <h3 class="section-title">Tindakan</h3>
             @if($penerimaan->status === \App\Enums\StatusPenerimaan::MENUNGGU)
-                <p class="helper mt-1">Periksa rincian barang sebelum menyetujui. Stok baru bertambah setelah disetujui.</p>
+                <p class="helper mt-1">Periksa rincian barang sebelum menyetujui. Barang baik masuk stok; barang rusak otomatis masuk daftar Retur ke Pemasok.</p>
                 <form method="POST" action="{{ route('pemilik.penerimaan.verifikasi', $penerimaan) }}" class="mt-4">
                     @csrf
                     <input type="hidden" name="action" value="approve">
@@ -80,6 +80,33 @@
             </table>
         </div>
     </section>
+
+    @if($penerimaan->returPemasok->isNotEmpty())
+        <section class="card overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+                <div>
+                    <h3 class="section-title">Retur ke pemasok</h3>
+                    <p class="helper mt-0.5">Barang rusak tidak masuk stok dan menunggu penggantian barang kondisi baik.</p>
+                </div>
+                <a href="{{ route('gudang.retur-pemasok.index', ['penerimaan_id' => $penerimaan->id]) }}" class="btn-secondary">Lihat daftar</a>
+            </div>
+            <div class="divide-y divide-slate-100">
+                @foreach($penerimaan->returPemasok as $retur)
+                    <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
+                        <div class="min-w-0">
+                            <p class="truncate text-sm font-semibold text-slate-800">{{ $retur->nama_barang }}</p>
+                            <p class="mt-0.5 font-mono text-[11px] text-slate-400">{{ $retur->nomor }}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                            <span>Rusak <strong class="text-rose-700">{{ $retur->qty }}</strong></span>
+                            <span>Diganti <strong class="text-emerald-700">{{ $retur->qty_diterima }}</strong></span>
+                            <x-status-badge :status="$retur->status" />
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
     @if($penerimaan->status === \App\Enums\StatusPenerimaan::DISETUJUI && $sisa > 0)
         <section class="card p-5 sm:p-6">
